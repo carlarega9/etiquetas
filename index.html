@@ -47,7 +47,7 @@
 </style>
 </head>
 <body>
-<header><h1>Etiquetado de bienes · QR + NFC</h1><small>Prototipo v5 · los datos se quedan en este móvil</small></header>
+<header><h1>Etiquetado de bienes · QR + NFC</h1><small>Prototipo v6 · los datos se quedan en este móvil</small></header>
 <main>
   <p id="warn"></p>
   <p id="iosNote" class="note" hidden>iPhone: funcionan la cámara, la captura, la etiqueta en pantalla, el vídeo y la exportación. Los datos se guardan en Safari: <b>exporta al terminar cada visita</b>, porque Safari puede borrar los datos de las webs que no se usan durante un tiempo.</p>
@@ -71,6 +71,8 @@
   <section>
     <h2>2 · Impresora</h2>
     <div class="row"><button id="btnPrn">Conectar impresora</button><button id="btnTest" class="sec">Imprimir prueba</button></div>
+    <label class="chk"><input id="qrDatos" type="checkbox"> El QR lleva también descripción, marca/modelo y nº de serie (si no, solo el número)</label>
+    <label class="chk" id="nfcWriteRow"><input id="nfcWrite" type="checkbox"> Al asociar una pegatina NFC, grabar en ella los mismos datos que el QR</label>
     <p id="prnStatus" class="ko">Impresora sin conectar</p>
   </section>
   <section>
@@ -88,6 +90,11 @@
     <p id="count"></p>
     <button id="btnExport">Exportar registro y fotos (ZIP para el paso 05)</button>
     <button id="btnSaveZip" class="sec" hidden></button>
+    <button id="btnImport" class="sec">📥 Importar análisis de Claude (archivo .json)</button>
+    <input id="fileImport" type="file" accept=".json,application/json,text/plain" hidden>
+    <details><summary>…o pegar el texto del análisis</summary><textarea id="impText" rows="4" placeholder='{"bienes":[...]}'></textarea><button id="btnImpText" class="sec">Aplicar texto pegado</button></details>
+    <p id="impStatus" class="cap"></p>
+    <button id="btnPrintPend">🖨 Imprimir pendientes</button>
     <ul id="list"></ul>
   </section>
 </main>
@@ -109,7 +116,7 @@
   <div class="row">
     <button id="btnIa">🔎 Analizar foto con IA</button>
     <button id="btnPrint">🖨 Imprimir etiqueta</button>
-    <button id="btnNfc">📶 Asociar pegatina NFC</button>
+    <button id="btnNfc">📶 Asociar (y grabar) pegatina NFC</button>
     <button id="btnFoto" class="sec">Foto extra (con la etiqueta puesta)</button>
   </div>
   <p><span id="itImp"></span> · <span id="itNfc"></span></p>
@@ -2458,7 +2465,7 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
 `)){let x=S.indexOf(":");x>=0&&(k[S.substring(0,x).trim()]=S.substring(x+1).trim())}g.defaultHeaders=g.defaultHeaders instanceof Headers||Array.isArray(g.defaultHeaders)?d([k,g.defaultHeaders]):{...k,...g.defaultHeaders}}let P=a.__auth;if(delete g.__auth,delete g.__baseURLIsExplicit,this._options=g,this.apiKey=typeof g.apiKey=="string"?g.apiKey:null,b(this,Yo,typeof g.apiKey=="function"?g.apiKey:null,"f"),this.authToken=g.authToken??null,this.webhookKey=o,P)this._authState=P,!this._baseURLIsExplicit&&P.baseURL&&(this.baseURL=P.baseURL);else switch(this._authState={provider:null,tokenCache:null,resolution:null,error:null,extraHeaders:{}},h.type){case"apiKey":case"authToken":break;case"credentials":this._authState.provider=h.value,this._authState.tokenCache=this._makeTokenCache(h.value);break;case"config":{let k=xm(h.value,this._credentialResolverOptions());this._authState.provider=k.provider,this._authState.tokenCache=this._makeTokenCache(k.provider),this._authState.extraHeaders=k.extraHeaders,this._applyCredentialBaseURL(k.baseURL);break}case"profile":this._authState.resolution=this._resolveDefaultCredentials(h.value);break;case"defaultChain":this._shouldResolveDefaultCredentials()&&(this._authState.resolution=this._resolveDefaultCredentials());break;default:}}_shouldResolveDefaultCredentials(){return!0}_applyCredentialBaseURL(t){if(!t)return;let r=t.replace(/\/+$/,"");this._authState.baseURL=r,this._baseURLIsExplicit||(this.baseURL=r)}_credentialResolverOptions(){return{baseURL:this.baseURL,fetch:this._credentialsFetch(),userAgent:this.getUserAgent(),onCacheWriteError:t=>{T(this).debug("credential cache write failed (best-effort)",t)},onSafetyWarning:t=>{T(this).warn(t)}}}_credentialsFetch(){return uh(async(r,n)=>{try{return await this.fetch.call(void 0,r,{...this.fetchOptions,...n})}catch(o){let a=Pe(o);throw new te({message:`Failed to reach token endpoint: ${b_(a)}`,cause:String(r).includes("@")?void 0:a})}},this.middleware,void 0,this)}_makeTokenCache(t){return new h_(t,r=>{T(this).debug("advisory token refresh failed; serving cached token",r)})}withOptions(t){t={...t};for(let a of sr)t[a]===void 0&&delete t[a];let r=sr.some(a=>a in t),n=sr.some(a=>t[a]!=null),o={...this._options,...this._baseURLIsExplicit?{baseURL:this.baseURL}:{},maxRetries:this.maxRetries,timeout:this.timeout,streamIdleTimeout:this.streamIdleTimeout,logger:this.logger,logLevel:this.logLevel,fetch:this.fetch,fetchOptions:this.fetchOptions,middleware:this.middleware,apiKey:this.apiKey??s(this,Yo,"f"),authToken:this.authToken,webhookKey:this.webhookKey,...n?Object.fromEntries(sr.map(a=>[a,null])):{},...t,openTelemetry:t.openTelemetry??s(this,Rr,"f"),__auth:r?void 0:this._authState,__baseURLIsExplicit:"baseURL"in t?!0:this._baseURLIsExplicit};return new this.constructor(o)}async _resolveDefaultCredentials(t){try{let r=await wy(this._credentialResolverOptions(),t);if(r)this._authState.provider=r.provider,this._authState.tokenCache=this._makeTokenCache(r.provider),this._authState.extraHeaders=r.extraHeaders,this._applyCredentialBaseURL(r.baseURL);else if(t!=null)throw new A(`Profile "${t}" could not be resolved (no <config_dir>/configs/${t}.json found).`)}catch(r){this._authState.error=r}finally{this._authState.resolution=null}}defaultQuery(){return this._options.defaultQuery}validateHeaders({values:t,nulls:r}){if(!(t.get("x-api-key")||t.get("authorization"))){if(this._authState.error)throw this._authState.error;if(!(this._authState.tokenCache||this._authState.resolution)&&!(this.apiKey&&t.get("authorization"))&&!r.has("authorization")&&!(this.authToken&&t.get("authorization"))&&!r.has("authorization"))throw new y_('Could not resolve authentication method. Expected one of apiKey, authToken, credentials, config, or profile to be set. Or for the "Authorization" header to be explicitly omitted')}}_authFlags(t){let r=this._requestAuthFlags.get(t);return r||(r={usedTokenCache:!1,didRefreshFor401:!1},this._requestAuthFlags.set(t,r)),r}async authHeaders(t){if(this._authState.resolution&&await this._authState.resolution,!this._authState.error){if(s(this,Yo,"f")&&this.apiKey==null){let r;try{r=await s(this,Yo,"f").call(this)}catch(n){throw new A(`The \`apiKey\` function failed: ${Pe(n).message}`,{cause:n})}if(!r)throw new A(`The \`apiKey\` function must return a non-empty string. It returned ${JSON.stringify(r)}.`);return d([{Authorization:`Bearer ${r}`}])}if(this._authState.tokenCache&&this.apiKey==null){let r=await this._authState.tokenCache.getToken();return this._authFlags(t).usedTokenCache=!0,d([{Authorization:`Bearer ${r}`}])}return d([await this.bearerAuth(t),await this.apiKeyAuth(t)])}}async apiKeyAuth(t){if(this.apiKey!=null)return d([{Authorization:`Bearer ${this.apiKey}`}])}async bearerAuth(t){if(this.authToken!=null)return d([{Authorization:`Bearer ${this.authToken}`}])}stringifyQuery(t){return hg(t)}getUserAgent(){return`Anthropic/JS ${ze}`}makeStatusError(t,r,n,o,a){let _=(r??{}).error?.details?.error_code,m=typeof _=="string"?cy.get(`${t} ${_}`):void 0;return m?new m(t,r,n,o,void 0,a):U.generate(t,r,n,o,a)}buildURL(t,r,n){let o=!s(this,Tm,"m",ky).call(this)&&n||this.baseURL,a=Om(t)?new URL(t):new URL(o+(o.endsWith("/")&&t.startsWith("/")?t.slice(1):t)),l=this.defaultQuery(),_=Object.fromEntries(a.searchParams);return(!x_(l)||!x_(_))&&(r={..._,...l,...r}),typeof r=="object"&&r&&!Array.isArray(r)&&(a.search=this.stringifyQuery(r)),a.toString()}_calculateNonstreamingTimeout(t){if(3600*t/128e3>600)throw new A("Streaming is required for operations that may take longer than 10 minutes. See https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/typescript#streaming-responses for more details");return 600*1e3}async prepareOptions(t){}async prepareRequest(t,{url:r,options:n}){if(this._authState.tokenCache&&this.apiKey==null){let o=t.headers instanceof Headers?t.headers:new Headers(t.headers);for(let[l,_]of Object.entries(this._authState.extraHeaders))o.has(l)||o.set(l,_);let a=o.get("anthropic-beta")?.split(",").map(l=>l.trim());a?.includes(xr)||o.set("anthropic-beta",[...a??[],xr].join(",")),t.headers=o}}backendMiddleware(){return[]}get(t,r){return this.methodRequest("get",t,r)}post(t,r){return this.methodRequest("post",t,r)}patch(t,r){return this.methodRequest("patch",t,r)}put(t,r){return this.methodRequest("put",t,r)}delete(t,r){return this.methodRequest("delete",t,r)}methodRequest(t,r,n){return this.request(Promise.resolve(n).then(o=>({method:t,path:r,...o})))}request(t,r=null){return t=Promise.resolve(t).then(n=>({...n})),this._tracer?new rt(this,this.makeTracedRequest(t,r)):new rt(this,this.makeRequest(t,r,void 0))}async makeTracedRequest(t,r){let n=await t,o=n.__span?.span;return o?this.insideCallSpan(o,n,()=>this.makeRequest(n,r,void 0,o)):this.makeRequest(n,r,void 0)}async insideCallSpan(t,r,n){try{return await ie().with(Me.setSpan(ie().active(),t),n)}catch(o){let a={status:"error",options:r,error:o};throw q(this,()=>Ft(t,a)),o}}async makeRequest(t,r,n,o){let a=await t,l=Fl("maxRetries",a.maxRetries??this.maxRetries);this.isStreamBody(a.body)&&(l=0),r==null&&(r=l,this._requestAuthFlags.delete(a)),await this.prepareOptions(a);let{req:_,url:m,timeout:f}=await this.buildRequest(a,{retryCount:l-r}),h="log_"+(Math.random()*(1<<24)|0).toString(16).padStart(6,"0"),g=n===void 0?"":`, retryOf: ${n}`;if(o&&this.openTelemetry.propagation){let{headers:j}=_;_.headers=q(this,()=>Nf(o,j))??j}let v=Date.now();if(a.signal?.aborted)throw new se;let w=new AbortController,P=f,k=j=>P=f-j,S=await this.fetchWithTimeout(m,_,f,w,a,{requestLogID:h,retryOfRequestLogID:n},k).catch(Pe),x=Date.now();if(Y_.has(a)&&(r=0),S instanceof globalThis.Error){et(w);let j=`retrying, ${r} attempts remaining`;if(a.signal?.aborted)throw new se;let ve=Be(S)||Qo(S)&&/timed? ?out/i.test(String(S)+("cause"in S?String(S.cause):""));if(Y_.has(a)||!ve&&!og(S))throw T(this).info(`[${h}] error (not retryable)`),tt(T(this),`[${h}] error (not retryable)`,{retryOfRequestLogID:n,url:m,durationMs:x-v,message:S.message}),S;if(r)return T(this).info(`[${h}] connection ${ve?"timed out":"failed"} - ${j}`),tt(T(this),`[${h}] connection ${ve?"timed out":"failed"} (${j})`,{retryOfRequestLogID:n,url:m,durationMs:x-v,message:S.message}),this.retryRequest(a,r,n??h,o);T(this).info(`[${h}] connection ${ve?"timed out":"failed"} - error; no more retries left`),tt(T(this),`[${h}] connection ${ve?"timed out":"failed"} (error; no more retries left)`,{retryOfRequestLogID:n,url:m,durationMs:x-v,message:S.message});let zt=new URL(m).host;if(ve){let Nt=w.signal.aborted?` after ${f/1e3}s`:"";throw new ir({message:`Request to ${zt} timed out${Nt}`})}throw Qo(S)?new te({message:`Connection to ${zt} failed: ${b_(S)}`,cause:S}):S}let M=[...S.headers.entries()].filter(([j])=>j==="request-id"||j==="anthropic-workspace-id").map(([j,ve])=>", "+j+": "+JSON.stringify(ve)).join(""),C=`[${h}${g}${M}] ${_.method} ${m} ${S.ok?"succeeded":"failed"} with status ${S.status} in ${x-v}ms`,{origin:z,pathname:de}=new URL(S.url||m,m),O={request:{method:a.method,url:z+de+new URL(m).search}};if(!S.ok){let j=await this.shouldRetry(S,a);if(r&&j){let ql=`retrying, ${r} attempts remaining`;return await Dm(S.body),et(w),T(this).info(`${C} - ${ql}`),tt(T(this),`[${h}] response error (${ql})`,{retryOfRequestLogID:n,url:S.url,status:S.status,headers:S.headers,durationMs:x-v}),this.retryRequest(a,r,n??h,o,S.headers)}let ve=j?"error; no more retries left":"error; not retryable";T(this).info(`${C} - ${ve}`);let zt=await Br(S.text(),P,w,"Timed out reading the response body.").catch(ql=>Pe(ql).message),Nt=Wl(zt),xy=Nt?void 0:zt;throw tt(T(this),`[${h}] response error (${ve})`,{retryOfRequestLogID:n,url:S.url,status:S.status,headers:S.headers,body:Nt??zt,durationMs:Date.now()-v}),et(w),this.makeStatusError(S.status,Nt,xy,S.headers,O)}T(this).info(C),tt(T(this),`[${h}] response start`,{retryOfRequestLogID:n,url:S.url,status:S.status,headers:S.headers,durationMs:x-v});let B=r,$,K=new Promise(j=>$=j).then(()=>{T(this).info(`[${h}] connection failed while reading the response - retrying, ${B} attempts remaining`);let j=()=>this.retryRequest(a,B,n??h,o);return o?this.insideCallSpan(o,a,j):j()}),oe=B&&S.headers.get("x-should-retry")!=="false"?()=>($(),K):void 0;return Hm(S.body??S,w),{response:S,options:a,controller:w,requestLogID:h,retryOfRequestLogID:n,startTime:v,bodyTimeout:P,streamIdleTimeout:a.streamIdleTimeout===void 0?this.streamIdleTimeout:a.streamIdleTimeout,errorOptions:O,retry:oe}}getAPIList(t,r,n){return this.requestAPIList(r,n&&"then"in n?n.then(o=>({method:"get",path:t,...o})):{method:"get",path:t,...n})}requestAPIList(t,r){if(!this._tracer){let o=this.makeRequest(r,null,void 0);return new gh(this,o,t)}let n=this.makeTracedRequest(r,null);return new gh(this,n,t)}async fetchWithTimeout(t,r,n,o,a,l,_){let{signal:m,method:f,...h}=r||{},g=this._makeAbort(o);m&&(m.addEventListener("abort",g,{once:!0}),Wm(o,m,g));let v=globalThis.ReadableStream&&h.body instanceof globalThis.ReadableStream||typeof h.body=="object"&&h.body!==null&&Symbol.asyncIterator in h.body,w={signal:o.signal,...v?{duplex:"half"}:{},method:"GET",...h};f&&(w.method=f.toUpperCase());let P=this.fetch,k=o;J_.set(o.signal,g);let S=async(O,B={})=>{k=o;let $=J_.get(B.signal)??g;B.signal===o.signal&&(k=new AbortController,$=this._makeAbort(k),o.signal.aborted&&$(),o.signal.addEventListener("abort",$,{once:!0}),B={...B,signal:k.signal});let K=setTimeout($,n),oe=performance.now();try{return await P.call(void 0,O,B)}catch(j){throw Nm(j)}finally{clearTimeout(K),_?.(performance.now()-oe)}},x=a===void 0?S:(async(O,B={})=>{let $=typeof O=="string"?O:O instanceof URL?O.href:O.url;B.headers=B.headers instanceof Headers?B.headers:new Headers(B.headers);let K=[];a.__span&&(B.headers=new Headers(B.headers),K=G_(B.headers)),await this.prepareRequest(B,{url:$,options:a}),K.length&&(B.headers=d([B.headers,K]).values);let oe=a.__span;return oe&&q(this,()=>zf(oe,B.method??"GET",$,this.openTelemetry.traces.contentMode==="content")),l&&tt(T(this),`[${l.requestLogID}] sending request`,{retryOfRequestLogID:l.retryOfRequestLogID,method:B.method,url:$,options:a,headers:B.headers}),S(O,B)}),M=a?.middleware,C=a?.__span?this.backendMiddleware().map(qf):this.backendMiddleware(),z=M?.length||C.length?[...this.middleware,...M??[],...C]:this.middleware;return await uh(x,a?.__middleware??z,a,this)(t,w).catch(O=>{throw k.signal.aborted&&g(),O})}async shouldRetry(t,r){let n=this._authFlags(r);if(t.status===401&&this._authState.tokenCache&&n.usedTokenCache&&!n.didRefreshFor401)return n.didRefreshFor401=!0,this._authState.tokenCache.invalidate(),!0;let o=t.headers.get("x-should-retry");return o==="true"?!0:o==="false"?!1:t.status===408||t.status===409||t.status===429||t.status>=500}async retryRequest(t,r,n,o,a){let l,_=a?.get("retry-after-ms");if(_){let f=parseFloat(_);Number.isNaN(f)||(l=f)}let m=a?.get("retry-after");if(m&&!l){let f=parseFloat(m);Number.isNaN(f)?l=Date.parse(m)-Date.now():l=f*1e3}if(l===void 0||!(l>0&&l<=2**31-1)){let f=t.maxRetries??this.maxRetries;l=this.calculateDefaultRetryTimeoutMillis(r,f)}return await _e(l,t.signal??void 0),this.makeRequest(t,r-1,n,o)}calculateDefaultRetryTimeoutMillis(t,r){let a=r-t,l=Math.min(.5*Math.pow(2,a),8),_=1-Math.random()*.25;return l*_*1e3}calculateNonstreamingTimeout(t,r){if(36e5*t/128e3>6e5||r!=null&&t>r)throw new A("Streaming is required for operations that may take longer than 10 minutes. See https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/typescript#long-requests for more details");return 6e5}async buildRequest(t,{retryCount:r=0}={}){let n={...t},{method:o,path:a,query:l,defaultBaseURL:_}=n;this._authState.resolution&&await this._authState.resolution,!this._baseURLIsExplicit&&this._authState.baseURL&&this.baseURL!==this._authState.baseURL&&(this.baseURL=this._authState.baseURL);let m=this.buildURL(a,l,_);"timeout"in n&&Fl("timeout",n.timeout),n.timeout=n.timeout??this.timeout;let{bodyHeaders:f,body:h}=this.buildBody({options:n}),g=await this.buildHeaders({options:t,method:o,bodyHeaders:f,retryCount:r,timeout:n.timeout});return{req:{method:o,headers:g,...n.signal&&{signal:n.signal},...globalThis.ReadableStream&&h instanceof globalThis.ReadableStream&&{duplex:"half"},...h&&{body:h},...this.fetchOptions??{},...n.fetchOptions??{}},url:m,timeout:n.timeout}}async buildHeaders({options:t,method:r,bodyHeaders:n,retryCount:o,timeout:a}){let l=d([{Accept:"application/json","User-Agent":this.getUserAgent(),"X-Stainless-Retry-Count":String(o),"X-Stainless-Timeout":String(Math.trunc(a/1e3)),...ia(),...this._options.dangerouslyAllowBrowser?{"anthropic-dangerous-direct-browser-access":"true"}:void 0,"anthropic-version":"2026-10-21"},await this.authHeaders(t),this._options.defaultHeaders,n,t.headers]);return this.validateHeaders(l),l.values}_makeAbort(t){return()=>t.abort()}buildBody({options:{body:t,headers:r}}){if(!t)return{bodyHeaders:void 0,body:void 0};let n=d([r]);return ArrayBuffer.isView(t)||t instanceof ArrayBuffer||t instanceof DataView||typeof t=="string"&&n.values.has("content-type")||globalThis.Blob&&t instanceof globalThis.Blob||t instanceof FormData||t instanceof URLSearchParams||globalThis.ReadableStream&&t instanceof globalThis.ReadableStream?{bodyHeaders:void 0,body:t}:this.isStreamBody(t)?{bodyHeaders:void 0,body:jl(t)}:typeof t=="object"&&n.values.get("content-type")==="application/x-www-form-urlencoded"?{bodyHeaders:{"content-type":"application/x-www-form-urlencoded"},body:this.stringifyQuery(t)}:s(this,f_,"f").call(this,{body:t,headers:n})}isStreamBody(t){return globalThis.ReadableStream&&t instanceof globalThis.ReadableStream?!0:typeof t=="object"&&t!==null&&(Symbol.asyncIterator in t||Symbol.iterator in t&&"next"in t&&typeof t.next=="function")}}return Cm=e,f_=new WeakMap,Yo=new WeakMap,Rr=new WeakMap,Tm=new WeakSet,ky=function(){return this.baseURL!=="https://api.anthropic.com"},e.Anthropic=Cm,e.DEFAULT_TIMEOUT=6e5,e.AnthropicError=A,e.CredentialsError=y_,e.APIError=U,e.APIConnectionError=te,e.APIConnectionTimeoutError=ir,e.APIUserAbortError=se,e.NotFoundError=re,e.ConflictError=D,e.RateLimitError=or,e.BadRequestError=E,e.OverloadedError=ea,e.AuthenticationError=nr,e.RequestTimeoutError=v_,e.InternalServerError=ar,e.NotImplementedError=k_,e.GatewayTimeoutError=S_,e.PaymentRequiredError=Cr,e.ContentTooLargeError=Zo,e.PermissionDeniedError=H,e.PreconditionFailedError=Xo,e.ServiceUnavailableError=ce,e.UnprocessableEntityError=E_,e.ClientClosedRequestError=A_,e.RequestHeaderFieldsTooLargeError=w_,e.toFile=Rm,e})(),Im=(()=>{class e extends nx{constructor(){super(...arguments),this._supportsMessageThreads=!0,this.messages=new sl(this),this.models=new Pr(this),this.files=new Sa(this),this.skills=new Ml(this),this.userProfiles=new Ol(this),this.organization=new Nl(this),this.beta=new el(this)}}return e.Messages=sl,e.AvailableToolsLimitExceededError=Dn,e.CompactionBlockAmbiguousError=Vn,e.CompactionBlockMisplacedError=Gn,e.CompactionContentMismatchError=Jn,e.CompactionIncompleteTurnError=Yn,e.CompactionNothingToSummarizeError=Qn,e.CompactionSignatureInvalidError=Xn,e.CompactionTooManyToolReferencesError=Zn,e.CompactionToolChangesMismatchError=eo,e.DocumentTextLimitExceededError=to,e.ImageDimensionsTooLargeError=ro,e.MediaDownloadFailedError=io,e.MediaProcessingFailedError=no,e.ThreadAlreadyContinuedError=oo,e.ThreadContinueInFlightError=ao,e.ThreadFingerprintMismatchError=so,e.ThreadUnsupportedRequestError=co,e.ToolNameConflictError=lo,e.ToolReferenceUnresolvedError=uo,e.ThreadNotFoundError=po,e.CompactionUnavailableError=_o,e.Models=Pr,e.Files=Sa,e.FileNotDownloadableError=Ur,e.StorageQuotaExceededError=Fr,e.FileExpiredError=Wr,e.Skills=Ml,e.SkillReadBlockedUndecryptableError=Ho,e.UserProfiles=Ol,e.UserProfileNotFoundError=Ko,e.UserProfileRequiredError=Do,e.UserProfileBillingNotAuthorizedError=Vo,e.UserProfileNotBillableError=Go,e.Organization=Nl,e.OrgMemberLimitExceededError=qo,e.APIKeyRequesterUnconfirmedError=Lo,e.RBACRoleNotFoundError=$o,e.ConcurrentMembershipChangeError=Uo,e.ChangeOutcomeUnknownError=Fo,e.Beta=el,e.BetaCMEKNotApprovedError=Cn,e.BetaCMEKNotRuledOutError=In,e.BetaCMEKOperationUnsupportedError=Bn,e.BetaExternalKeyNotFoundError=zn,e.BetaExternalKeyProviderMismatchError=Nn,e.BetaGCPProjectNotVerifiedError=Mn,e.BetaMCPServerNameInvalidError=On,e.BetaOrganizationNotEnrolledInBetaError=qn,e.BetaRegionNotSupportedError=Ln,e.BetaRequestBodyTimeoutError=$n,e.BetaStorageNotApprovedError=Un,e.BetaIPNotInAllowedRangeError=Fn,e.BetaRemoteSessionsNotEnabledError=Wn,e.BetaGCPProjectControlledByAnotherOrganizationError=Hn,e.BetaStorageInUseError=jn,e.ClaudeCodeKeyCreatorNotMemberError=Eu,e.ClaudeCodeVersionTooOldError=wu,e.CMEKKeyDisabledError=Au,e.CMEKKeyNetworkBlockedError=ku,e.InferenceGeoRequiredError=Su,e.OrganizationOnHoldError=xu,e.OrganizationTypeNotSupportedError=Pu,e.OrganizationURLFetchDisabledError=Ru,e.ParentOrganizationRequiredError=Tu,e.RequestBodyEncodingInvalidError=Cu,e.RequestBodyEncodingUnsupportedError=Iu,e.RequestJSONValuesLimitExceededError=Bu,e.UnsupportedCharsetError=zu,e.WorkspaceHumanReviewDisabledError=Nu,e.LinkedOrganizationBillingUnavailableError=Mu,e.LinkedOrganizationSpendLimitReachedError=Ou,e.LinkedBillingRequiredError=qu,e.SandboxEgressRestrictedError=Lu,e.SkillNameTakenError=$u,e.RequestBodyTooLargeAfterDecodingError=Uu,e.ContractSpendLimitReachedError=Fu,e.EnforcedSpendLimitReachedError=Wu,e.RampLimitExceededError=Hu,e.CMEKContextUnavailableError=ju,e.CMEKKeyUnreachableError=Ku,e.StorageNotReadyError=Du,e})();window.Anthropic=Im;})();
 </script>
 <script>'use strict';
-/* Etiquetado QR + NFC · prototipo v5 · 2026-12-18
+/* Etiquetado QR + NFC · prototipo v6 · 2026-12-18
    Chrome para Android: todo (cámara, impresora por Bluetooth web y NFC web).
    iPhone (Safari): cámara, captura, QR, vídeo y exportación; sin impresora ni NFC. Requiere HTTPS.
    Los datos se guardan solo en este móvil (IndexedDB). No se envía nada a internet. */
@@ -2626,14 +2633,16 @@ async function renderItemFotos() {
 async function renderList() {
   const ul = $('#list'); ul.innerHTML = '';
   const items = [...state.items].sort((a, b) => b.num.localeCompare(a.num));
-  $('#count').textContent = `${items.length} bienes · ${items.filter((i) => i.impreso).length} impresos · ${items.filter((i) => i.nfc).length} con NFC`;
+  const pend = items.filter((i) => !i.impreso || i.reimprimir).length;
+  $('#count').textContent = `${items.length} bienes · ${items.filter((i) => i.impreso).length} impresos · ${items.filter((i) => i.nfc).length} con NFC · ${items.filter((i) => i.ia).length} analizados`;
+  $('#btnPrintPend').textContent = `🖨 Imprimir pendientes (${pend})`; $('#btnPrintPend').disabled = !pend;
   for (const it of items) {
     const li = document.createElement('li'); li.onclick = () => openItem(it);
     const img = new Image(); const b = it.fotos[0] && (await getFoto(it.fotos[0])); if (b) img.src = URL.createObjectURL(b);
     const d = document.createElement('div');
     d.innerHTML = `<b></b><br><span></span><br><small></small>`;
     d.querySelector('b').textContent = it.num; d.querySelector('span').textContent = it.descripcion || '(sin descripción)';
-    d.querySelector('small').textContent = `${it.ubicacion} · ${it.impreso ? '🖨 impresa' : '— sin imprimir'} · ${it.nfc ? '📶 NFC' : '— sin NFC'}`;
+    d.querySelector('small').textContent = `${it.ubicacion} · ${it.reimprimir ? '⟳ reimprimir' : it.impreso ? '🖨 impresa' : '— sin imprimir'} · ${it.nfc ? (it.nfc_regrabar ? '📶 NFC (regrabar)' : '📶 NFC') : '— sin NFC'}${it.ia ? ' · IA' : ''}`;
     li.append(img, d); ul.appendChild(li);
   }
 }
@@ -2677,6 +2686,40 @@ async function blobToBase64(blob) {
   for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
   return btoa(bin);
 }
+// Aplica un análisis (de la API o importado) sin pisar lo que haya escrito la persona.
+function applyIa(it, r, modelo) {
+  const before = qrText(it);
+  it.ia = Object.assign({ fecha: nowISO(), modelo_ia: modelo || '' }, r);
+    const extra = [r.marca && `Marca: ${r.marca}`, r.modelo && `Modelo: ${r.modelo}`, r.numero_serie && `S/N: ${r.numero_serie} (leído por IA, comprobar)`, r.estado && `Estado: ${r.estado}`, r.posible_instalacion_fija && 'Posible instalación fija del local', r.observaciones].filter(Boolean).join('. ');
+    const prev = it.ia_out || {}; const newDesc = clean(r.descripcion).slice(0, 80); const newExtra = clean(extra);
+    const newValor = r.valor_max_eur > 0 ? `${Math.round(r.valor_min_eur)}–${Math.round(r.valor_max_eur)} € (IA, confianza ${r.confianza}): ${clean(r.criterio_valor)}` : `Sin estimación (IA): ${clean(r.criterio_valor)}`;
+    if (!it.descripcion || it.descripcion === prev.desc) it.descripcion = newDesc;
+    if (!it.observaciones || it.observaciones === prev.extra) it.observaciones = newExtra;
+    else if (prev.extra && it.observaciones.includes(' · IA: ' + prev.extra)) it.observaciones = it.observaciones.replace(' · IA: ' + prev.extra, newExtra ? ' · IA: ' + newExtra : '');
+    else if (newExtra && !it.observaciones.includes(newExtra)) it.observaciones = clean(it.observaciones + ' · IA: ' + newExtra);
+    if (!it.valor_ia || it.valor_ia === prev.valor) it.valor_ia = newValor;
+    it.ia_out = { desc: newDesc, extra: newExtra, valor: newValor };
+    it.ia_sugeridas = Array.isArray(r.fotos_sugeridas) ? r.fotos_sugeridas.map(clean).filter(Boolean).slice(0, 3) : [];
+  const after = qrText(it);
+  if (before !== after) { if (it.impreso) it.reimprimir = true; if (it.nfc) it.nfc_regrabar = true; }
+  return before !== after;
+}
+
+// ---------- Contenido del QR y de la pegatina NFC ----------
+function qrDatos() { return localStorage.getItem('etiq_qr_datos') !== '0'; }
+function qrLines(it) {
+  const ia = it.ia || {};
+  const lines = [it.num];
+  if (qrDatos()) {
+    if (it.descripcion) lines.push(ascii(it.descripcion).slice(0, 60));
+    const mm = [ia.marca, ia.modelo].map((x) => ascii(x || '')).filter(Boolean).join(' ');
+    if (mm) lines.push(mm.slice(0, 40));
+    if (ia.numero_serie) lines.push('S/N ' + ascii(ia.numero_serie).slice(0, 30));
+  }
+  return lines.map((l) => l.replace(/[|~]/g, '/'));
+}
+function qrText(it) { return qrLines(it).join('\n'); }
+
 async function analyzeItem(it) {
   const { key } = iaCfg();
   if (!key) { toast('Pon tu clave de la API de Anthropic en el apartado "Análisis con IA"', 4000); return; }
@@ -2702,17 +2745,7 @@ async function analyzeItem(it) {
     if (response.stop_reason === 'refusal') { setSt('La IA no ha analizado esta foto (rechazo). Rellena la ficha a mano.'); return; }
     const text = response.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
     let r; try { r = JSON.parse(text); } catch (e) { setSt('La respuesta de la IA no se ha podido leer. Inténtalo otra vez.'); return; }
-    it.ia = Object.assign({ fecha: nowISO(), modelo_ia: response.model }, r);
-    const extra = [r.marca && `Marca: ${r.marca}`, r.modelo && `Modelo: ${r.modelo}`, r.numero_serie && `S/N: ${r.numero_serie} (leído por IA, comprobar)`, r.estado && `Estado: ${r.estado}`, r.posible_instalacion_fija && 'Posible instalación fija del local', r.observaciones].filter(Boolean).join('. ');
-    const prev = it.ia_out || {}; const newDesc = clean(r.descripcion).slice(0, 80); const newExtra = clean(extra);
-    const newValor = r.valor_max_eur > 0 ? `${Math.round(r.valor_min_eur)}–${Math.round(r.valor_max_eur)} € (IA, confianza ${r.confianza}): ${clean(r.criterio_valor)}` : `Sin estimación (IA): ${clean(r.criterio_valor)}`;
-    if (!it.descripcion || it.descripcion === prev.desc) it.descripcion = newDesc;
-    if (!it.observaciones || it.observaciones === prev.extra) it.observaciones = newExtra;
-    else if (prev.extra && it.observaciones.includes(' · IA: ' + prev.extra)) it.observaciones = it.observaciones.replace(' · IA: ' + prev.extra, newExtra ? ' · IA: ' + newExtra : '');
-    else if (newExtra && !it.observaciones.includes(newExtra)) it.observaciones = clean(it.observaciones + ' · IA: ' + newExtra);
-    if (!it.valor_ia || it.valor_ia === prev.valor) it.valor_ia = newValor;
-    it.ia_out = { desc: newDesc, extra: newExtra, valor: newValor };
-    it.ia_sugeridas = Array.isArray(r.fotos_sugeridas) ? r.fotos_sugeridas.map(clean).filter(Boolean).slice(0, 3) : [];
+    applyIa(it, r, response.model);
     await putItem(it); renderList();
     if (state.current === it) { $('#itDesc').value = it.descripcion; $('#itObs').value = it.observaciones; $('#itValor').value = it.valor_ia; drawLabel(); renderSug(it); }
     setSt('Ficha rellenada por la IA. Revísala: es una propuesta, no un dato comprobado.');
@@ -2735,7 +2768,7 @@ function drawLabel() {
   const it = state.current; if (!it) return;
   const desc = clean($('#itDesc').value);
   const c = $('#label'), g = c.getContext('2d'); const W = 384; // 48 mm a 8 puntos/mm
-  const qr = qrcode(0, 'M'); qr.addData(it.num); qr.make();
+  const tmp = Object.assign({}, it, { descripcion: desc }); const qr = qrcode(0, 'M'); qr.addData(qrText(tmp)); qr.make();
   const n = qr.getModuleCount(), mod = Math.floor(200 / n), qs = mod * n;
   const lines = wrap(ascii(desc), 30).slice(0, 2);
   c.width = W; c.height = 20 + qs + 16 + 40 + lines.length * 26 + 20;
@@ -2755,7 +2788,7 @@ async function connectPrinter() {
     dev.addEventListener('gattserverdisconnected', () => { state.ble.rx = null; setPrinterStatus(false); });
     const srv = await dev.gatt.connect(); const s = await srv.getPrimaryService(BLE_SERVICE);
     state.ble.rx = await s.getCharacteristic(BLE_RX);
-    try { const t = await s.getCharacteristic(BLE_TX); await t.startNotifications(); t.addEventListener('characteristicvaluechanged', (e) => toast('Impresora: ' + new TextDecoder().decode(e.target.value))); } catch (e) { /* sin notificaciones */ }
+    try { const t = await s.getCharacteristic(BLE_TX); await t.startNotifications(); t.addEventListener('characteristicvaluechanged', (e) => { const m = new TextDecoder().decode(e.target.value); if (state.ble.wait) state.ble.wait(m); else toast('Impresora: ' + m); }); state.ble.notify = true; } catch (e) { state.ble.notify = false; }
     state.ble.dev = dev; setPrinterStatus(true, dev.name);
   } catch (e) { if (e.name !== 'NotFoundError') toast('No se pudo conectar: ' + e.message, 5000); }
 }
@@ -2771,9 +2804,26 @@ async function bleSend(text) {
 async function printItem() {
   await saveItem(false); const it = state.current;
   try {
-    await bleSend(`P|${ascii(it.num)}|${ascii(it.descripcion).slice(0, 60)}\n`);
-    it.impreso = nowISO(); await putItem(it); $('#itImp').textContent = 'Impresa: ' + it.impreso; renderList(); toast('Etiqueta enviada a la impresora');
+    await sendLabel(it);
+    it.impreso = nowISO(); it.reimprimir = false; await putItem(it); $('#itImp').textContent = 'Impresa: ' + it.impreso; renderList(); toast('Etiqueta enviada a la impresora');
   } catch (e) { toast(e.message, 4000); }
+}
+function labelCmd(it) { return `P|${ascii(it.num)}|${ascii(it.descripcion).slice(0, 60).replace(/[|~]/g, '/')}|${qrLines(it).join('~')}\n`; }
+function waitPrinter(ms = 10000) {
+  return new Promise((res, rej) => { const t = setTimeout(() => { state.ble.wait = null; rej(new Error('La impresora no ha respondido')); }, ms); state.ble.wait = (msg) => { clearTimeout(t); state.ble.wait = null; msg.startsWith('OK') ? res(msg) : rej(new Error(msg)); }; });
+}
+async function sendLabel(it) { const w = state.ble.notify ? waitPrinter() : null; await bleSend(labelCmd(it)); if (w) await w; }
+async function printPending() {
+  const pend = [...state.items].filter((i) => !i.impreso || i.reimprimir).sort((a, b) => a.num.localeCompare(b.num));
+  if (!pend.length) return toast('No hay etiquetas pendientes');
+  if (!state.ble.rx) return toast('Conecta primero la impresora');
+  let ok = 0;
+  for (const it of pend) {
+    toast(`Imprimiendo ${it.num} (${ok + 1} de ${pend.length})…`, 10000);
+    try { await sendLabel(it); it.impreso = nowISO(); it.reimprimir = false; await putItem(it); ok++; if (!state.ble.notify) await new Promise((r) => setTimeout(r, 2500)); }
+    catch (e) { toast(`Parado en ${it.num}: ${e.message}`, 5000); break; }
+  }
+  renderList(); if (ok === pend.length) toast(`${ok} etiquetas impresas`);
 }
 async function testPrint() { try { await bleSend('T\n'); toast('Prueba enviada'); } catch (e) { toast(e.message, 4000); } }
 
@@ -2792,6 +2842,11 @@ async function linkNfc() {
       const dup = state.items.find((x) => x.nfc === sn && x !== it);
       if (dup) { $('#itNfc').textContent = `Esta pegatina ya está asociada a ${dup.num}`; return; }
       it.nfc = sn; await putItem(it); $('#itNfc').textContent = 'NFC asociado: ' + sn; renderList(); if (navigator.vibrate) navigator.vibrate([40, 40, 40]);
+      if ($('#nfcWrite').checked) {
+        $('#itNfc').textContent = 'NFC asociado: ' + sn + ' · grabando datos, no retires el móvil…';
+        try { await new NDEFReader().write({ records: [{ recordType: 'text', lang: 'es', data: qrText(it) }] }); it.nfc_grabado = nowISO(); it.nfc_regrabar = false; await putItem(it); $('#itNfc').textContent = 'NFC asociado: ' + sn + ' · datos grabados'; renderList(); }
+        catch (e) { $('#itNfc').textContent = 'NFC asociado: ' + sn + ' · no se han podido grabar los datos (' + e.message + ')'; }
+      }
     };
   } catch (e) { clearTimeout(timer); toast('NFC: ' + e.message, 4000); }
 }
@@ -2813,20 +2868,45 @@ async function exportZip() {
   const zip = new JSZip(); const p = state.cfg.prefijo || 'CONCURSO';
   const head = ['nº etiqueta', 'descripción', 'ubicación', 'fecha', 'persona', 'NFC (nº de serie)', 'impresa', 'fotos', 'observaciones', 'valor orientativo (propuesta IA, no es tasación)', 'IA: valor mín. €', 'IA: valor máx. €', 'IA: confianza', 'IA: fecha'];
   const rows = [head.join(';')];
-  const items = [...state.items].sort((a, b) => a.num.localeCompare(b.num));
+  const items = [...state.items].sort((a, b) => a.num.localeCompare(b.num)); const bienes = [];
   for (const it of items) {
     const names = [];
     for (const k of it.fotos) { const b = await getFoto(k); if (!b) continue; const name = `${k.replace(/_([a-z])$/, `_${slug(it.ubicacion)}_$1`)}.jpg`; names.push(name); zip.file(`fotos/${name}`, b); }
     const ia = it.ia || {};
+    bienes.push({ num: it.num, ubicacion: it.ubicacion, descripcion: it.descripcion, observaciones: it.observaciones, fotos: names.map((n) => 'fotos/' + n), analizado: !!it.ia });
     rows.push([it.num, it.descripcion, it.ubicacion, it.fecha, it.persona, it.nfc, it.impreso, names.join(' / '), it.observaciones, it.valor_ia || '', ia.valor_min_eur ?? '', ia.valor_max_eur ?? '', ia.confianza || '', ia.fecha || ''].map(csvCell).join(';'));
   }
+  zip.file('bienes.json', JSON.stringify({ formato: 'etiquetado-export-v1', prefijo: p, exportado: nowISO(), bienes }, null, 1));
   zip.file(`registro_etiquetas_${p}.csv`, '\ufeff' + rows.join('\r\n'));
-  zip.file('LEEME.txt', `Exportado ${nowISO()} desde el prototipo de etiquetado QR + NFC v1.\r\nDestino: PROCESO_INVENTARIO/05_LISTA_BIENES_IA del concurso ${p}. No sobrescribir exportaciones anteriores: guardar al lado con su fecha.\r\nLos vídeos de la visita se descargan aparte.\r\n`);
+  zip.file('LEEME.txt', `Exportado ${nowISO()} desde el prototipo de etiquetado QR + NFC v6.\r\nPara analizar las fotos sin clave de la API: abrir el Analizador de Claude, cargar este ZIP, descargar analisis_*.json e importarlo en la app.\r\nDestino: PROCESO_INVENTARIO/05_LISTA_BIENES_IA del concurso ${p}. No sobrescribir exportaciones anteriores: guardar al lado con su fecha.\r\nLos vídeos de la visita se descargan aparte.\r\n`);
   const blob = await zip.generateAsync({ type: 'blob' });
   state.lastZip = { blob, name: `Etiquetado_${p}_${nowISO().replace(/[: ]/g, '-')}.zip` };
   // Se guarda con un segundo toque: Safari solo abre Compartir o la descarga si viene directamente de un toque.
   const b = $('#btnSaveZip'); b.hidden = false; b.textContent = `Guardar ${state.lastZip.name} (${(blob.size / 1048576).toFixed(1)} MB)`;
   toast('ZIP preparado: pulsa el botón Guardar', 4000);
+}
+
+// ---------- Importar un análisis hecho fuera (Analizador de Claude o chat) ----------
+async function importAnalysis(text) {
+  let data; try { data = JSON.parse(text); } catch (e) { return toast('El archivo no es un análisis válido (JSON)', 4000); }
+  const list = Array.isArray(data) ? data : data && Array.isArray(data.bienes) ? data.bienes : null;
+  if (!list) return toast('No encuentro la lista de bienes en el archivo', 4000);
+  let upd = 0, cambia = 0; const faltan = [];
+  for (const r of list) {
+    if (!r || typeof r !== 'object') continue;
+    const it = state.items.find((x) => x.num === String(r.num || '').trim());
+    if (!it) { if (r.num) faltan.push(r.num); continue; }
+    const res = Object.assign({ descripcion: '', marca: '', modelo: '', numero_serie: '', estado: 'no se aprecia', observaciones: '', valor_min_eur: 0, valor_max_eur: 0, criterio_valor: '', confianza: 'baja', posible_instalacion_fija: false, fotos_sugeridas: [] }, r);
+    ['descripcion', 'marca', 'modelo', 'numero_serie', 'estado', 'observaciones', 'criterio_valor', 'confianza'].forEach((k) => { res[k] = String(res[k] ?? ''); });
+    res.valor_min_eur = Number(res.valor_min_eur) || 0; res.valor_max_eur = Number(res.valor_max_eur) || 0; res.posible_instalacion_fija = !!res.posible_instalacion_fija;
+    delete res.num;
+    if (applyIa(it, res, String((data && data.modelo) || 'importado'))) cambia++;
+    it.ia.origen = 'importado'; await putItem(it); upd++;
+  }
+  renderList();
+  const pend = state.items.filter((i) => !i.impreso || i.reimprimir).length;
+  $('#impStatus').textContent = `Análisis importado: ${upd} bienes actualizados, ${cambia} con QR nuevo. ${pend} etiquetas pendientes de imprimir.` + (faltan.length ? ` No están en este móvil: ${faltan.slice(0, 5).join(', ')}${faltan.length > 5 ? '…' : ''}.` : '') + ' Revisa las fichas: es una propuesta de la IA.';
+  toast(`${upd} bienes actualizados`, 4000);
 }
 
 // ---------- Arranque ----------
@@ -2841,17 +2921,23 @@ async function init() {
   const ic = iaCfg(); $('#iaKey').value = ic.key; $('#iaAuto').checked = ic.auto; $('#iaStatus').textContent = ic.key ? 'Análisis con IA activado en este móvil.' : 'Análisis con IA desactivado (sin clave).';
   $('#iaKey').addEventListener('change', saveIaCfg); $('#iaAuto').addEventListener('change', saveIaCfg);
   $('#btnIa').onclick = async () => { await saveItem(false); analyzeItem(state.current); };
+  $('#btnPrintPend').onclick = printPending;
+  $('#btnImport').onclick = () => $('#fileImport').click();
+  $('#fileImport').onchange = async (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) importAnalysis(await f.text()); };
+  $('#btnImpText').onclick = () => { const t = $('#impText').value.trim(); if (t) importAnalysis(t); };
+  $('#qrDatos').checked = qrDatos(); $('#qrDatos').onchange = () => { localStorage.setItem('etiq_qr_datos', $('#qrDatos').checked ? '1' : '0'); drawLabel(); };
+  $('#nfcWrite').checked = localStorage.getItem('etiq_nfc_write') !== '0'; $('#nfcWrite').onchange = () => localStorage.setItem('etiq_nfc_write', $('#nfcWrite').checked ? '1' : '0');
   $('#btnSaveZip').onclick = () => state.lastZip && shareOrDownload(state.lastZip.blob, state.lastZip.name);
   const hasBle = !!navigator.bluetooth, hasNfc = 'NDEFReader' in window;
   if (!window.isSecureContext) $('#warn').textContent = 'Aviso: la app no está abierta desde una dirección https. La cámara no funcionará.';
   if (!hasBle) {
-    $('#btnPrn').hidden = true; $('#btnTest').hidden = true; $('#btnPrint').hidden = true;
+    $('#btnPrn').hidden = true; $('#btnTest').hidden = true; $('#btnPrint').hidden = true; $('#btnPrintPend').hidden = true;
     $('#prnStatus').textContent = IS_IOS
       ? 'En iPhone, Safari no puede conectar con la impresora por Bluetooth. Para imprimir, abre esta misma dirección en el navegador Bluefy o usa la futura app nativa (ver LEEME).'
       : 'Este navegador no puede conectar con la impresora por Bluetooth. Usa Chrome en Android.';
   }
   if (!hasNfc) {
-    $('#btnNfc').hidden = true; $('#btnFind').hidden = true;
+    $('#btnNfc').hidden = true; $('#btnFind').hidden = true; $('#nfcWriteRow').hidden = true;
     $('#nfcNote').hidden = false;
     $('#nfcNote').textContent = IS_IOS
       ? 'NFC: en iPhone no se puede leer desde una web. Anota en Observaciones si lleva pegatina NFC; se asociará después con Android o con la app nativa.'

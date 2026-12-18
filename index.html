@@ -27,6 +27,7 @@
   .row { display:flex; flex-wrap:wrap; gap:4px; }
   .ok { color:var(--verde); font-weight:600; } .ko { color:#667085; }
   #warn { color:var(--rojo); font-size:14px; }
+  .lnk { display:block; text-align:center; padding:12px; margin:8px 0; border:1px solid #9db7f5; border-radius:8px; background:#eef4ff; color:#1a3d8f; font-weight:600; text-decoration:none; }
   .sug { background:#eef4ff; border:1px solid #9db7f5; border-radius:8px; padding:10px; margin:8px 0; font-size:14px; } .sug ul { margin:6px 0; padding-left:20px; }
   .chk { display:flex; gap:8px; align-items:center; font-size:15px; color:#101828; margin-top:10px; } .chk input { width:auto; }
   .note { font-size:14px; color:#475467; background:#fff8e6; border:1px solid #f5d48a; border-radius:8px; padding:8px; }
@@ -90,6 +91,7 @@
     <p id="count"></p>
     <button id="btnExport">Exportar registro y fotos (ZIP para el paso 05)</button>
     <button id="btnSaveZip" class="sec" hidden></button>
+    <a class="lnk" href="https://claude.ai/artifact/BUdxjhCPHy6LhGCLZms6cE" target="_blank" rel="noopener">🔎 Abrir el Analizador en Claude (analiza el ZIP con tu suscripción)</a>
     <button id="btnImport" class="sec">📥 Importar análisis de Claude (archivo .json)</button>
     <input id="fileImport" type="file" accept=".json,application/json,text/plain" hidden>
     <details><summary>…o pegar el texto del análisis</summary><textarea id="impText" rows="4" placeholder='{"bienes":[...]}'></textarea><button id="btnImpText" class="sec">Aplicar texto pegado</button></details>

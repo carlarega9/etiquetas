@@ -2992,7 +2992,14 @@ function nfcFromHash() {
   history.replaceState(null, '', location.pathname);
   const box = $('#nfcWriter'); box.hidden = false; $('#nfcText').textContent = text;
   const st = $('#nfcWst');
-  if (!('NDEFReader' in window)) { $('#btnNfcW').hidden = true; st.textContent = IS_IOS ? 'En iPhone una web no puede grabar NFC. Usa «Copiar datos NFC (iPhone)» en el Analizador y NFC Tools.' : 'Este navegador no puede grabar NFC. Abre este enlace en Chrome para Android con el NFC activado.'; return; }
+  if (!('NDEFReader' in window) && IS_IOS) {
+    $('#btnNfcW').textContent = '📶 Grabar con Atajos (iPhone)';
+    st.textContent = 'Primera vez: crea el Atajo «Grabar NFC» (con la acción Write NFC de NFC.cool Tools). Si no funciona, usa «Copiar datos NFC (iPhone)» en el Analizador.';
+    $('#btnNfcW').onclick = () => { location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent('Grabar NFC') + '&input=text&text=' + encodeURIComponent(text); };
+    $('#btnNfcClose').onclick = () => { box.hidden = true; };
+    return;
+  }
+  if (!('NDEFReader' in window)) { $('#btnNfcW').hidden = true; st.textContent = 'Este navegador no puede grabar NFC. Abre este enlace en Chrome para Android con el NFC activado, o en el iPhone con el Atajo «Grabar NFC».'; return; }
   $('#btnNfcW').onclick = async () => {
     st.textContent = 'Acerca la pegatina NFC a la parte trasera del móvil…';
     try { await new NDEFReader().write({ records: [{ recordType: 'text', lang: 'es', data: text }] }); st.textContent = '✅ Pegatina grabada. Puedes volver al Analizador.'; if (navigator.vibrate) navigator.vibrate([60, 40, 60]); }
